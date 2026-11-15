@@ -1,7 +1,10 @@
 name: scan_5ky (tim seed trung >= N ky tren toan bo lich su; chi tham so d1)
 # Chi co d1 (ky dau tien cua seed). Moi seed trung d1: dem hit o MOI ky sau d1; ghi seed co tong hit >= min_hits (mac dinh 5).
 # CANH BAO CHI PHI (do tren 1 nhan CPU): d1 = 1 -> Mega ~3.250 gio-nhan, Lotto ~4.200 gio-nhan. Tren GitHub = 160-220 job x ~5 gio, chay 20 job cung luc => ~1,5-2 ngay.
-# Vi qua nang so voi quet cap (~100 lan), job quet CHI chay khi dat xac_nhan_nang=true. Khuyen dung may/self-hosted runner cua ban.
+# TU DONG: goi workflow (tay hoac cron ngoai qua workflow_dispatch) la tu tim dot chua xong va chay noi tiep den het; da xong het thi khong quet gi.
+# Muon chi lap ke hoach: xac_nhan_nang=false. Khuyen dung may/self-hosted runner cho tac vu nang nay.
+# CHAY NOI TIEP: moi lan chi 20 job (1 dot). Xong dot b -> commit ket qua dot -> tu chay dot b+1 cho den het; dot cuoi gop thanh seed_state/seed_5ky_<game>_d1_<d1>.txt.
+# Dot loi/dut: chay lai workflow voi batch=<so dot do> (cac dot truoc da commit, khong quet lai).
 on:
   workflow_dispatch:
     inputs:
@@ -14,15 +17,29 @@ on:
       min_hits:
         description: "Chi ghi seed trung >= N ky tren toan bo lich su"
         default: "5"
+      gio_moi_phan:
+        description: "Moi job (phan) chay khoang bao nhieu gio (mac dinh 5; job bi cat o 350 phut). So phan tu tinh"
+        default: "5"
+      nhan:
+        description: "So nhan CPU cua runner (public = 4, private = 2). Dung de tinh so phan"
+        default: "4"
       chunks:
-        description: "So phan (de trong: mega 170, lotto535 220; toi da 256). Moi phan phai chay < 350 phut"
+        description: "So phan (de trong = tu tinh theo gio_moi_phan, hoac doc plan.txt cua lan chay truoc; toi da 256)"
         default: ""
+      batch:
+        description: "auto (mac dinh) = tu tim dot dau tien CHUA co ket qua trong seed_state/ va chay noi tiep den het; so = ep chay tu dot do"
+        default: "auto"
       xac_nhan_nang:
-        description: "true = toi hieu day la tac vu RAT nang (hang tram job) va chap nhan rui ro dieu khoan Actions"
-        default: "false"
+        description: "true (mac dinh, chay tu dong) = chap nhan day la tac vu RAT nang (hang tram job) va rui ro dieu khoan Actions; false = chi lap ke hoach, khong quet"
+        default: "true"
 
 permissions:
   contents: write
+  actions: write
+
+concurrency:
+  group: scan-5ky-${{ inputs.game || 'mega' }}-${{ inputs.d1 || '1' }}
+  cancel-in-progress: false
 
 jobs:
   prepare:
@@ -31,6 +48,9 @@ jobs:
       matrix: ${{ steps.m.outputs.matrix }}
       ktotal: ${{ steps.m.outputs.ktotal }}
       chunks: ${{ steps.m.outputs.chunks }}
+      batch: ${{ steps.m.outputs.batch }}
+      has_next: ${{ steps.m.outputs.has_next }}
+      has_work: ${{ steps.m.outputs.has_work }}
     steps:
       - uses: actions/checkout@v4
       - id: m
@@ -38,18 +58,37 @@ jobs:
           GAME: ${{ inputs.game || 'mega' }}
           D1: ${{ inputs.d1 || '1' }}
           CHUNKS: ${{ inputs.chunks || '' }}
+          GIO: ${{ inputs.gio_moi_phan || '5' }}
+          NHAN: ${{ inputs.nhan || '4' }}
+          BATCH: ${{ inputs.batch || 'auto' }}
+          MH: ${{ inputs.min_hits || '5' }}
         run: |
           if [ "$GAME" = "mega" ]; then python3 make_draws_rank_mega.py; else python3 make_draws_rank.py; fi
           python3 - <<'PY'
           import os, json
-          game = os.environ["GAME"]; d1 = int(os.environ["D1"]); n = int(os.environ["CHUNKS"] or (170 if game == "mega" else 220)); n = max(1, min(n, 256))
+          game = os.environ["GAME"]; d1 = int(os.environ["D1"])
           f = "data/draws_rank_mega.txt" if game == "mega" else "data/draws_rank.txt"
           rows = {int(l.split()[0]): int(l.split()[1]) for l in open(f) if l.strip()}
           assert d1 in rows, "chua co ket qua ky d1"
           k = (2 ** 64 - 1 - rows[d1]) // (8145060 if game == "mega" else 324632) + 1
+          bd = f"seed_state/5ky_{game}_d1_{d1}"; planf = f"{bd}/plan.txt"
+          m = sum(1 for i in rows if i > d1)                                           # so ky sau d1: moi seed trung d1 phai kiem tra tung ky
+          tk = (3.3e-9 * m + 5e-9) if game == "mega" else (5e-9 + 3.3e-9 * m / 12)    # giay / gia tri k (do tren 1 nhan)
+          nhan = int(os.environ["NHAN"]); gio = float(os.environ["GIO"])
+          if os.environ["CHUNKS"]: n = int(os.environ["CHUNKS"])
+          elif os.path.exists(planf): n = int(open(planf).read().split("=")[1])         # giu nguyen cach chia cua lan chay truoc (khong lech phan)
+          else: n = -(-int(k * tk) // int(gio * 3600 * nhan))                           # moi phan ~ gio_moi_phan gio
+          n = max(1, min(n, 256)); nb = (n + 19) // 20
+          print(f"uoc tinh {k * tk / 3600:,.0f} gio-nhan -> {n} phan, moi phan ~{k * tk / n / nhan / 3600:.1f} gio ({nhan} nhan), {nb} dot")
+          if os.environ["BATCH"] in ("", "auto"):
+              B = next((i for i in range(nb) if not os.path.exists(f"{bd}/batch_{i:03d}.txt")), None)    # dot dau tien chua co ket qua
+          else: B = int(os.environ["BATCH"])
+          if B is None or B >= nb:
+              open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=[0]\nktotal=0\nchunks=%d\nbatch=0\nhas_next=false\nhas_work=false\n" % n); print("DA XONG het", nb, "dot - khong quet them"); raise SystemExit
+          lo = B * 20; hi = min(lo + 20, n)
           with open(os.environ["GITHUB_OUTPUT"], "a") as o:
-              o.write(f"matrix={json.dumps(list(range(n)))}\nktotal={k}\nchunks={n}\n")
-          print("ky moi nhat", max(rows), "| K_total", k, "| so phan", n)
+              o.write(f"matrix={json.dumps(list(range(lo, hi)))}\nktotal={k}\nchunks={n}\nbatch={B}\nhas_next={'true' if hi < n else 'false'}\nhas_work=true\n")
+          print("ky moi nhat", max(rows), "| K_total", k, "| tong", n, "phan | dot", B, "= phan", lo, "..", hi - 1)
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -60,7 +99,7 @@ jobs:
 
   scan:
     needs: prepare
-    if: ${{ inputs.xac_nhan_nang == 'true' }}
+    if: ${{ needs.prepare.outputs.has_work == 'true' && inputs.xac_nhan_nang != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -101,20 +140,24 @@ jobs:
           pattern: part_*
           path: parts
           merge-multiple: true
-      - name: gop ket qua -> seed_state/seed_5ky_*.txt
+      - name: luu ket qua dot + noi tiep dot ke
         env:
           GAME: ${{ inputs.game || 'mega' }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          D1=${{ inputs.d1 || '1' }}; MH=${{ inputs.min_hits || '5' }}
-          mkdir -p seed_state; T=seed_state/seed_5ky_${GAME}_d1_${D1}.txt
+          D1=${{ inputs.d1 || '1' }}; MH=${{ inputs.min_hits || '5' }}; B=${{ needs.prepare.outputs.batch }}; N=${{ needs.prepare.outputs.chunks }}
+          DIR=seed_state/5ky_${GAME}_d1_${D1}; mkdir -p $DIR; echo "chunks=$N" > $DIR/plan.txt
           cat parts/out_*.txt 2>/dev/null | sort -k2,2nr > full.txt || true
           NSEED=$(wc -l < full.txt)
-          {
-            echo "SCAN_5KY $GAME d1=$D1 min_hits=$MH (hit dau = d1, dem hit tren toan bo lich su) | so seed ghi: $NSEED"
-            echo "--- tong ket tung phan ---"; cat parts/summary_*.txt
-            echo "--- seed so_hit cac_ky (nhieu hit nhat truoc) ---"
-            head -200 full.txt
-          } > $T
+          { echo "# dot $B (tong $N phan, 20 phan/dot) | $GAME d1=$D1 min_hits=$MH | seed ghi: $NSEED"; sed 's/^/# /' parts/summary_*.txt; cat full.txt; } > $DIR/batch_$(printf %03d $B).txt
           git config user.name github-actions; git config user.email actions@github.com
-          git add seed_state; git commit -m "scan_5ky $GAME d1=$D1: $NSEED seed >= $MH ky" || true
+          git add seed_state; git commit -m "scan_5ky $GAME d1=$D1 dot $B: $NSEED seed" || true
           for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 8; done
+          if [ "${{ needs.prepare.outputs.has_next }}" = "true" ]; then
+            gh workflow run scan_5ky.yml -f game=$GAME -f d1=$D1 -f min_hits=$MH -f chunks=$N -f gio_moi_phan=${{ inputs.gio_moi_phan || '5' }} -f nhan=${{ inputs.nhan || '4' }} -f batch=auto -f xac_nhan_nang=true
+          else
+            T=seed_state/seed_5ky_${GAME}_d1_${D1}.txt
+            { echo "SCAN_5KY $GAME d1=$D1 min_hits=$MH | $(ls $DIR | wc -l) dot | tong seed >= $MH ky: $(cat $DIR/batch_*.txt | grep -vc '^#')"; echo "--- seed so_hit cac_ky (nhieu hit nhat truoc) ---"; cat $DIR/batch_*.txt | grep -v '^#' | sort -k2,2nr | head -200; } > $T
+            git add seed_state; git commit -m "scan_5ky $GAME d1=$D1: hoan tat" || true
+            for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 8; done
+          fi
