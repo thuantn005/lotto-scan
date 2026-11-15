@@ -1,5 +1,5 @@
-# CHON CAP (CHINH) | lotto535 ky 1010 | chon 40 cap / 56 cap da tai het | quy tac: kich_thuoc | KHONG quy tac nao hon ngau nhien -> cap chon cung xac suat nhu cap ngau nhien
-# KY 1010 CHUA QUAY: xac suat KHONG cap nao trung (thanh cong) ~ 3.840e-06 = ve con lai / to hop. Co cap trung -> ve con lai VO NGHIA.
+# CHON CAP (CHINH) | lotto535 ky 1011 | chon 40 cap / 56 cap da tai het | quy tac: kich_thuoc | KHONG quy tac nao hon ngau nhien -> cap chon cung xac suat nhu cap ngau nhien
+# KY 1011 CHUA QUAY: xac suat KHONG cap nao trung (thanh cong) ~ 3.840e-06 = ve con lai / to hop. Co cap trung -> ve con lai VO NGHIA.
 # cap | P(trung) ly thuyet | diem quy tac
 955_956 | 0.2674 | 0.2674
 954_955 | 0.2674 | 0.2674

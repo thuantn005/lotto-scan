@@ -1,4 +1,5 @@
 # KET QUA THAT cua cap da chon (ngoai mau: so cap duoc ghi TRUOC khi ky quay) | mega
 # ky | quy tac | K | so cap trung | ket qua | cap trung ky vong | P(thanh cong) ly thuyet
-# TONG: 0 ky da quay | thanh cong 0 (ky vong ngau nhien 0.00) | tong cap trung 0 (ky vong 0.0)
+1589 | kich_thuoc | 400 | 12 | THAT BAI (cap trung: 1493_1494,1551_1552,1467_1468,1307_1308,1151_1152,1187_1188,...) | 13.42 | 1.18e-06
+# TONG: 1 ky da quay | thanh cong 0 (ky vong ngau nhien 0.00) | tong cap trung 12 (ky vong 13.4)
 # Thanh cong = KHONG cap nao trung. Chua co ky nao thi can doi ky tiep theo quay roi chay lai (bo cap duoc ghi truoc khi quay).

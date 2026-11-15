@@ -1,0 +1,17 @@
+# Ky 1011 (lotto535): 14 ve du doan = VE CON LAI (PHU) sau khi loai ve cua 40 cap chon | ve con lai: 14
+# nguon: con_lai 14 | CHI CO NGHIA neu khong cap nao trung (xac suat ~ 3.84e-06); KHONG quy tac nao hon ngau nhien -> cap chon cung xac suat nhu cap ngau nhien. Moi ve chi co xac suat ngau nhien 1/3,895,584.
+# ve | nguon | chi tiet
+07-09-16-17-24 + 01 | con_lai | khong seed nao cua 40 cap chon sinh ra
+08-15-18-26-27 + 03 | con_lai | khong seed nao cua 40 cap chon sinh ra
+01-12-16-20-28 + 09 | con_lai | khong seed nao cua 40 cap chon sinh ra
+08-10-20-29-30 + 05 | con_lai | khong seed nao cua 40 cap chon sinh ra
+04-12-19-20-31 + 05 | con_lai | khong seed nao cua 40 cap chon sinh ra
+05-13-28-29-32 + 03 | con_lai | khong seed nao cua 40 cap chon sinh ra
+04-13-17-30-32 + 06 | con_lai | khong seed nao cua 40 cap chon sinh ra
+24-25-26-29-33 + 05 | con_lai | khong seed nao cua 40 cap chon sinh ra
+08-20-23-30-33 + 08 | con_lai | khong seed nao cua 40 cap chon sinh ra
+06-14-20-26-34 + 04 | con_lai | khong seed nao cua 40 cap chon sinh ra
+01-10-24-26-34 + 10 | con_lai | khong seed nao cua 40 cap chon sinh ra
+05-15-21-33-34 + 05 | con_lai | khong seed nao cua 40 cap chon sinh ra
+01-04-26-27-35 + 10 | con_lai | khong seed nao cua 40 cap chon sinh ra
+08-11-13-31-35 + 05 | con_lai | khong seed nao cua 40 cap chon sinh ra

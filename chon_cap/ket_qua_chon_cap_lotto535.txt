@@ -2,5 +2,6 @@
 # ky | quy tac | K | so cap trung | ket qua | cap trung ky vong | P(thanh cong) ly thuyet
 1008 | kich_thuoc | 40 | 13 | THAT BAI (cap trung: 944_945,11_12,953_954,977_978,999_1000,9_10,...) | 10.71 | 3.83e-06
 1009 | kich_thuoc | 40 | 13 | THAT BAI (cap trung: 938_939,957_958,946_947,975_976,965_966,1006_1007,...) | 10.71 | 3.83e-06
-# TONG: 2 ky da quay | thanh cong 0 (ky vong ngau nhien 0.00) | tong cap trung 26 (ky vong 21.4)
+1010 | kich_thuoc | 40 | 12 | THAT BAI (cap trung: 1007_1008,940_941,1000_1001,965_966,944_945,961_962,...) | 10.71 | 3.84e-06
+# TONG: 3 ky da quay | thanh cong 0 (ky vong ngau nhien 0.00) | tong cap trung 38 (ky vong 32.1)
 # Thanh cong = KHONG cap nao trung. Chua co ky nao thi can doi ky tiep theo quay roi chay lai (bo cap duoc ghi truoc khi quay).
