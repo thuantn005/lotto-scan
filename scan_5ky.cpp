@@ -3,7 +3,8 @@
 // Voi D1: moi seed trung ky D1 ung voi 1 k: mixed = rank1 + C*k -> seed = (inv_mix(mixed) - D1*M2) * M1^-1.
 // Moi seed trung D1: dem hit o cac ky sau D1 (ky truoc D1 co hit -> loai de D1 luon la hit DAU, khong trung lap giua cac D1). Ghi neu tong hit >= MIN_HITS.
 // Khong con tham so d2. Chi phi ~ (so seed trung D1) x (so ky sau D1): Mega ~1.5e3 gio-nhan khi D1 = 1; Lotto ~2e3 gio-nhan.
-// Dung: ./scan_5ky DRAWS_RANK.txt D1 K_BEGIN K_END THREADS OUT.txt [MIN_HITS=5]
+// Dung: ./scan_5ky DRAWS_RANK.txt D1 K_BEGIN K_END THREADS OUT.txt [MIN_HITS=5] [TIME_LIMIT_SEC=0]
+// TIME_LIMIT_SEC > 0: het gio thi DUNG (moi luong xong khoi dang xu ly) va in 'NEXT_K=<k>': phan [kb, NEXT_K) da xong, phan [NEXT_K, ke) chua quet (de chay tiep, khong mat/khong trung).
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -44,15 +45,18 @@ int main(int argc, char** argv) {
     std::vector<Draw> draws; std::map<int, Draw> byid;
     { std::ifstream f(argv[1]); Draw d; while (f >> d.id >> d.rank >> d.sp) { draws.push_back(d); byid[d.id] = d; } }
     std::sort(draws.begin(), draws.end(), [](const Draw& x, const Draw& y) { return x.id < y.id; });
-    int D1 = atoi(argv[2]); u64 kb = strtoull(argv[3], 0, 10), ke = strtoull(argv[4], 0, 10); int nt = atoi(argv[5]); int minhits = argc > 7 ? atoi(argv[7]) : 5;
+    int D1 = atoi(argv[2]); u64 kb = strtoull(argv[3], 0, 10), ke = strtoull(argv[4], 0, 10); int nt = atoi(argv[5]); int minhits = argc > 7 ? atoi(argv[7]) : 5; double tlimit = argc > 8 ? atof(argv[8]) : 0;
     Draw a = byid.at(D1); u64 Ktot = (~0ULL - a.rank) / C + 1; if (ke == 0 || ke > Ktot) ke = Ktot;
     std::vector<Draw> before, after; for (auto& d : draws) { if (d.id < D1) before.push_back(d); else if (d.id > D1) after.push_back(d); }
     fprintf(stderr, "d1=%d | K_total=%llu | chay k=[%llu,%llu) | %zu ky sau d1, can >= %d hit\n", D1, (unsigned long long)Ktot, (unsigned long long)kb, (unsigned long long)ke, after.size(), minhits);
     const u64 offd1 = (u64)D1 * M2; std::atomic<u64> next(kb), cand(0), rej(0); std::mutex mu; std::ofstream out(argv[6]);
     std::map<int, u64> hist; const u64 CH = 1 << 20; auto t0 = std::chrono::steady_clock::now();
+    std::atomic<bool> stop(false);
     auto work = [&]() {
         u64 lc = 0, lrej = 0; std::map<int, u64> lh;
         for (;;) {
+            if (stop.load()) break;
+            if (tlimit > 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() > tlimit) { stop = true; break; }
             u64 s = next.fetch_add(CH); if (s >= ke) break; u64 e = s + CH < ke ? s + CH : ke;
             for (u64 k = s; k < e; k++) {
                 u64 mixed = a.rank + C * k;
@@ -74,9 +78,15 @@ int main(int argc, char** argv) {
         }
         cand += lc; rej += lrej; std::lock_guard<std::mutex> g(mu); for (auto& p : lh) hist[p.first] += p.second;
     };
-    std::vector<std::thread> th; for (int i = 0; i < nt; i++) th.emplace_back(work); for (auto& t : th) t.join();
+    std::vector<std::thread> th; for (int i = 0; i < nt; i++) th.emplace_back(work);
+    std::thread prog([&]() {                                                        // log tien do moi 10 phut
+        for (;;) { for (int i = 0; i < 600; i++) { std::this_thread::sleep_for(std::chrono::seconds(1)); if (stop.load() || next.load() >= ke) return; }
+            double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); u64 n = next.load() < ke ? next.load() : ke;
+            fprintf(stderr, "tien do: %.2f%% (%llu/%llu k) sau %.0f phut\n", 100.0 * (n - kb) / (ke - kb), (unsigned long long)(n - kb), (unsigned long long)(ke - kb), sec / 60); } });
+    for (auto& t : th) t.join(); stop = true; prog.join();
     double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    printf("k=[%llu,%llu) | seed trung d1: %llu | loai (co hit truoc d1): %llu | %.1fs (%.3f trieu k/s)\n", (unsigned long long)kb, (unsigned long long)ke, (unsigned long long)cand.load(), (unsigned long long)rej.load(), sec, (ke - kb) / sec / 1e6);
+    { u64 nk = next.load() < ke ? next.load() : ke; printf("k=[%llu,%llu) | seed trung d1: %llu | loai (co hit truoc d1): %llu | %.1fs (%.3f trieu k/s)\n", (unsigned long long)kb, (unsigned long long)nk, (unsigned long long)cand.load(), (unsigned long long)rej.load(), sec, (nk - kb) / sec / 1e6); }
+    { u64 nk = next.load() < ke ? next.load() : ke; printf("NEXT_K=%llu (hoan tat %s)\n", (unsigned long long)nk, nk >= ke ? "toan bo phan" : "mot phan - het gio"); }
     printf("Phan bo so hit (tren %zu ky) cua seed hop le (chi dem day du khi du MIN_HITS):", draws.size()); for (auto& p : hist) printf(" %d:%llu", p.first, (unsigned long long)p.second); printf("\n");
     return 0;
 }
