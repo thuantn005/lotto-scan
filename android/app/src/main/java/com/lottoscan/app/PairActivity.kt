@@ -63,6 +63,7 @@ class PairActivity : Activity() {
     private lateinit var etDraw: EditText
     private lateinit var list: ListView
     private lateinit var btnCompute: Button
+    private lateinit var btnCompute2: Button
     private lateinit var btnCancel: Button
     private lateinit var btnLotto: Button
     private lateinit var btnMega: Button
@@ -77,6 +78,12 @@ class PairActivity : Activity() {
     private var lastFree = 0L
     private var lastPairs: List<String> = emptyList()
     private var lastText = ""
+    private var lastPairInfos: List<PairInfo> = emptyList()
+    private var lastHeader = ""
+    private var lastShown: List<Long> = emptyList()
+    private var lastCmp = ""
+    private var lastCmpSummary = ""
+    private var lastActual: IntArray? = null
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun prefs() = getSharedPreferences("cfg", Context.MODE_PRIVATE)
@@ -153,9 +160,11 @@ class PairActivity : Activity() {
         list.adapter = adapter
         root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
-        btnCompute = btn("TÍNH VÉ CÒN LẠI") { compute() }
+        btnCompute = btn("TÍNH VÉ CÒN LẠI") { compute(false) }
         btnCompute.setTypeface(null, Typeface.BOLD)
-        root.addView(btnCompute, full())
+        btnCompute2 = btn("TÍNH + SO KẾT QUẢ") { compute(true) }
+        btnCompute2.setTypeface(null, Typeface.BOLD)
+        root.addView(row(btnCompute, btnCompute2), full())
         btnCancel = btn("Hủy") { cancel = true; status("Đang hủy...") }
         btnCancel.visibility = View.GONE
         root.addView(row(btn("Cài đặt") { showSettings() }, btnCancel, btn("Xóa cache") { confirmClearCache() }), full())
@@ -167,18 +176,44 @@ class PairActivity : Activity() {
         tvResult = TextView(this).apply { typeface = Typeface.MONOSPACE; setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setTextIsSelectable(true) }
         val sv = ScrollView(this).apply { addView(tvResult) }
         root.addView(sv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(row(btn("So kết quả (repo)") { compareRepo() }, btn("Nhập KQ tay") { askManual() }), full())
         root.addView(row(btn("Sao chép") { copyResult() }, btn("Lưu .txt (đủ vé)") { saveTxt() }, btn("Quay lại") { showPicker() }), full())
         resultView = root
     }
 
     private fun showPicker() { onResultPage = false; setContentView(pickerView) }
-    private fun showResult(t: String) { lastText = t; tvResult.text = t; onResultPage = true; setContentView(resultView) }
+    private fun showResultPage() { onResultPage = true; setContentView(resultView) }
+
+    /** Ve lai man ket qua: tieu de + (neu da so) phan so ket qua + danh sach ve kem so trung. */
+    private fun renderResult() {
+        val g = lastGame
+        val act = lastActual
+        var am = 0L; var sp = 0
+        if (act != null) {
+            for (i in 0 until (if (g.isLotto) 5 else 6)) am = am or (1L shl act[i])
+            if (g.isLotto) sp = act[5]
+        }
+        val sb = StringBuilder(lastHeader)
+        if (lastCmp.isNotEmpty()) sb.append("\n").append(lastCmp).append("\n")
+        sb.append("\n")
+        lastShown.forEachIndexed { i, id ->
+            sb.append("%3d. %s".format(i + 1, Engine.decode(g, id)))
+            if (act != null) {
+                val m = java.lang.Long.bitCount(Engine.mainMask(g, id) and am)
+                sb.append("  → trùng $m số")
+                if (g.isLotto && (id % 12).toInt() + 1 == sp) sb.append(" + ĐB")
+            }
+            sb.append("\n")
+        }
+        lastText = sb.toString()
+        tvResult.text = lastText
+    }
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() { if (onResultPage) showPicker() else super.onBackPressed() }
 
     private fun setBusy(b: Boolean) {
-        btnCompute.isEnabled = !b; btnLoad.isEnabled = !b; btnLotto.isEnabled = !b; btnMega.isEnabled = !b
+        btnCompute.isEnabled = !b; btnCompute2.isEnabled = !b; btnLoad.isEnabled = !b; btnLotto.isEnabled = !b; btnMega.isEnabled = !b
         btnCancel.visibility = if (b) View.VISIBLE else View.GONE
         if (!b) progress.visibility = View.GONE
     }
@@ -332,7 +367,7 @@ class PairActivity : Activity() {
     }
 
     // ================= tinh ve con lai =================
-    private fun compute() {
+    private fun compute(thenCompare: Boolean) {
         if (busy) return
         val g = game
         val map = (pairsBy[g.key] ?: emptyList()).associateBy { it.id }
@@ -344,6 +379,7 @@ class PairActivity : Activity() {
         val net = makeNet()
         busy = true; cancel = false; setBusy(true)
         thread {
+            var doCmp = false
             try {
                 Engine.selfTest()?.let { throw Exception(it) }
                 val missing = chosen.filter { !Engine.cacheFile(filesDir, g, it).exists() }
@@ -361,13 +397,16 @@ class PairActivity : Activity() {
                 }
                 val free = Engine.countFree(g, bits)
                 val shown = Engine.sampleFree(g, bits, free, MAX_SHOW)
-                val text = buildResult(g, draw, chosen, seeds, free, shown, warns)
+                val header = buildHeader(g, draw, chosen, seeds, free, shown, warns)
                 lastBits = bits; lastGame = g; lastDraw = draw; lastFree = free; lastPairs = chosen.map { it.id }
-                runOnUiThread { showResult(text); applyList() }
+                lastPairInfos = chosen; lastHeader = header; lastShown = shown; lastCmp = ""; lastCmpSummary = ""; lastActual = null
+                runOnUiThread { renderResult(); showResultPage(); applyList() }
                 status("Xong: còn ${"%,d".format(free)} vé.")
+                doCmp = thenCompare
             } catch (e: CancelledException) { status("Đã hủy.") }
             catch (e: Exception) { status("Lỗi: ${e.message}") }
             finally { busy = false; runOnUiThread { setBusy(false) } }
+            if (doCmp) runOnUiThread { compareRepo() }
         }
     }
 
@@ -412,7 +451,7 @@ class PairActivity : Activity() {
         throw last ?: IOException("lỗi không rõ")
     }
 
-    private fun buildResult(g: Game, draw: Int, sel: List<PairInfo>, seeds: Long, free: Long, shown: List<Long>, warns: List<String>): String {
+    private fun buildHeader(g: Game, draw: Int, sel: List<PairInfo>, seeds: Long, free: Long, shown: List<Long>, warns: List<String>): String {
         val sb = StringBuilder()
         sb.append("${g.label} · kỳ $draw\n")
         sb.append("Đã loại vé của ${sel.size} cặp (${"%,d".format(seeds)} seed).\n")
@@ -421,9 +460,106 @@ class PairActivity : Activity() {
         sb.append("Lưu ý: nếu có cặp nào sinh trúng kết quả thật thì vé thật đã bị loại. Danh sách này không làm tăng xác suất trúng; mỗi vé vẫn là 1/${"%,d".format(g.total)}.\n")
         if (warns.isNotEmpty()) sb.append("CẢNH BÁO số seed lệch lịch sử: ${warns.take(5).joinToString("; ")}${if (warns.size > 5) "..." else ""}\n")
         if (free > shown.size) sb.append("Hiện ${shown.size} vé cách đều trong ${"%,d".format(free)} vé; bấm 'Lưu .txt' để lấy đủ.\n")
-        sb.append("\n")
-        shown.forEachIndexed { i, id -> sb.append("%3d. %s\n".format(i + 1, Engine.decode(g, id))) }
         return sb.toString()
+    }
+
+    // ================= so ket qua =================
+    private fun toastUi(t: String) = runOnUiThread { toast(t) }
+
+    private fun compareRepo() {
+        if (lastBits == null) { toast("Chưa có kết quả tính — bấm TÍNH trước"); return }
+        if (busy) return
+        val g = lastGame; val draw = lastDraw; val net = makeNet()
+        busy = true
+        toast("Đang lấy kết quả kỳ $draw từ repo...")
+        thread {
+            try {
+                val csv = net.text(if (g.isLotto) "data/all.csv" else "data/mega_all.csv")
+                val res = Engine.findResult(csv, g, draw)
+                if (res == null) runOnUiThread { toast("Repo chưa có kết quả kỳ $draw — nhập tay"); askManual() }
+                else doCompare(res)
+            } catch (e: Exception) {
+                runOnUiThread { toast("Không lấy được kết quả: ${e.message}"); askManual() }
+            } finally { busy = false }
+        }
+    }
+
+    private fun askManual() {
+        if (lastBits == null) { toast("Chưa có kết quả tính — bấm TÍNH trước"); return }
+        val g = lastGame
+        val e = EditText(this).apply {
+            hint = if (g.isLotto) "vd: 05-15-18-20-33 + 02" else "vd: 01-07-15-19-31-33"
+            setSingleLine(true)
+        }
+        AlertDialog.Builder(this).setTitle("Nhập kết quả kỳ $lastDraw").setView(e)
+            .setPositiveButton("So") { _, _ ->
+                val nums = Regex("\\d+").findAll(e.text.toString()).mapNotNull { it.value.toIntOrNull() }.toList()
+                val err = Engine.validateResult(g, nums)
+                if (err != null) toast(err)
+                else if (!busy) { busy = true; thread { try { doCompare(nums.toIntArray()) } finally { busy = false } } }
+            }
+            .setNegativeButton("Hủy", null).show()
+    }
+
+    /** Chay nen: so danh sach ve con lai + cac cap da chon voi ket qua that `res` (Lotto: 5 so + DB). */
+    private fun doCompare(res: IntArray) {
+        val g = lastGame; val bits = lastBits ?: return; val draw = lastDraw
+        val k = if (g.isLotto) 5 else 6
+        var am = 0L
+        for (i in 0 until k) am = am or (1L shl res[i])
+        val sp = if (g.isLotto) res[5] else 0
+        val aid = Engine.actualId(g, res)
+        val inFree = ((bits[(aid ushr 6).toInt()] ushr (aid and 63L).toInt()) and 1L) == 0L
+
+        val hitPairs = ArrayList<String>(); var unknown = 0
+        if (!inFree) {
+            for (p in lastPairInfos) {
+                val f = Engine.cacheFile(filesDir, g, p)
+                if (!f.exists()) { unknown++; continue }
+                if (Engine.pairHit(g, f, draw, aid)) hitPairs.add(p.id)
+            }
+        }
+
+        val cnt = IntArray(7); val cntSp = IntArray(7)
+        var scanned = 0L; var bestScore = -1; val best = ArrayList<Long>()
+        fun eval(id: Long) {
+            val m = java.lang.Long.bitCount(Engine.mainMask(g, id) and am)
+            val s = g.isLotto && (id % 12).toInt() + 1 == sp
+            cnt[m]++; if (s) cntSp[m]++
+            scanned++
+            val score = m * 2 + (if (s) 1 else 0)
+            if (score > bestScore) { bestScore = score; best.clear(); best.add(id) }
+            else if (score == bestScore && best.size < 10) best.add(id)
+        }
+        val all = lastFree <= 3_000_000L
+        if (all) Engine.iterateFree(g, bits) { id -> eval(id); true } else for (id in lastShown) eval(id)
+
+        val sb = StringBuilder()
+        sb.append("═══ SO KẾT QUẢ kỳ $draw ═══\n")
+        sb.append("Kết quả thật: ${Engine.decode(g, aid)}\n")
+        if (inFree) {
+            sb.append("→ THÀNH CÔNG: vé thật NẰM TRONG danh sách còn lại (không cặp nào trùng).\n")
+        } else {
+            sb.append("→ THẤT BẠI: vé thật đã BỊ LOẠI do cặp trùng, danh sách còn lại vô nghĩa.\n")
+            if (hitPairs.isNotEmpty())
+                sb.append("Cặp trùng (${hitPairs.size}): ${hitPairs.take(15).joinToString(", ")}${if (hitPairs.size > 15) ", ..." else ""}\n")
+            else if (unknown > 0) sb.append("(Không xác định được cặp trùng vì cache seed đã bị xóa.)\n")
+        }
+        if (lastFree == 0L) sb.append("Danh sách còn lại rỗng.\n")
+        else {
+            sb.append(if (all) "Phân bố số trùng trên ${"%,d".format(scanned)} vé còn lại:\n"
+                      else "Còn quá nhiều vé; chỉ xét $scanned vé đang hiển thị:\n")
+            for (m in k downTo 0) if (cnt[m] > 0)
+                sb.append("  $m số: ${"%,d".format(cnt[m])} vé" + (if (g.isLotto && cntSp[m] > 0) " (trong đó ${cntSp[m]} vé trùng ĐB)" else "") + "\n")
+            if (best.isNotEmpty()) {
+                sb.append("Vé gần nhất:\n")
+                for (id in best) sb.append("  ${Engine.decode(g, id)}\n")
+            }
+        }
+        val summary = "So KQ kỳ $draw (${Engine.decode(g, aid)}): " + (if (inFree) "THÀNH CÔNG" else "THẤT BẠI, cặp trùng ${hitPairs.size}") +
+            (if (lastFree > 0) ", vé còn lại trùng nhiều nhất ${(best.firstOrNull()?.let { java.lang.Long.bitCount(Engine.mainMask(g, it) and am) } ?: 0)} số" else "")
+        lastActual = res; lastCmp = sb.toString().trimEnd(); lastCmpSummary = summary
+        runOnUiThread { renderResult(); if (!onResultPage) showResultPage() }
     }
 
     private fun copyResult() {
@@ -456,6 +592,7 @@ class PairActivity : Activity() {
                     val w = os.bufferedWriter(Charsets.UTF_8)
                     w.write("# ${g.label} kỳ $draw | ${pairs.size} cặp | còn lại ${"%,d".format(free)} / ${"%,d".format(g.total)} vé\n")
                     w.write("# cặp: ${pairs.joinToString(",")}\n")
+                    if (lastCmpSummary.isNotEmpty()) w.write("# $lastCmpSummary\n")
                     Engine.iterateFree(g, bits) { id -> w.write(Engine.decode(g, id)); w.write("\n"); true }
                     w.flush()
                 }

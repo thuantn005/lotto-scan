@@ -19,6 +19,14 @@ CACH DUNG
    Man ket qua hien toi da 300 ve (cach deu neu nhieu hon); "Luu .txt" ghi DU tat ca ve con lai (file .txt), "Sao chep" chep phan dang hien.
 5. "Xoa cache" xoa seed da tai (Mega 400 cap ~ vai tram MB den ~1 GB tren may; Lotto 40 cap tuong tu).
 
+SO KET QUA (moi)
+- "TINH + SO KET QUA": tinh ve con lai roi so luon. Hoac o man ket qua bam "So ket qua (repo)" / "Nhap KQ tay".
+- Ket qua that lay tu data/all.csv (Lotto) hoac data/mega_all.csv (Mega) trong repo. Repo chua co ky do -> app hien o nhap tay
+  (Lotto: 5 so + so dac biet, vd 05-15-18-20-33 + 02; Mega: 6 so).
+- Bao cao: ve that CON hay BI LOAI (THANH CONG / THAT BAI); neu bi loai thi liet ke cap nao trung (can cache seed con tren may);
+  phan bo so ve con lai trung 0..5 (hoac 6) so (+ DB), cac ve gan nhat; moi ve trong danh sach kem "trung k so".
+- Co the nhap mot ky DA QUAY o o "Ky dich" de kiem tra lai (backtest) cac cap vua chon. "Luu .txt" ghi them dong tom tat so ket qua.
+
 LUU Y DUNG LUONG / MANG
 - Mega 400 cap: ~400 file .gz (~4-5 MB/file) => nen dung Wi-Fi, lan dau mat vai phut. Mat mang giua chung: bam tinh lai, chi tai phan con thieu.
 - Repo public: tai thang tu github.com/.../releases/download (khong ton quota API). Repo private: can token co quyen doc repo.

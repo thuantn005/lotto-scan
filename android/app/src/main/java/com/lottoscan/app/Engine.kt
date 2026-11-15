@@ -237,6 +237,107 @@ object Engine {
         return out
     }
 
+
+    // ---------- so ket qua ----------
+    /** Bitmask cac so chinh cua ve (bit n = so n). */
+    fun mainMask(g: Game, id: Long): Long {
+        val k0 = if (g.isLotto) 5 else 6
+        var rem = if (g.isLotto) id / 12 else id
+        var m = 0L
+        for (k in k0 downTo 1) {
+            var x = k - 1
+            while (BIN[x + 1][k] <= rem) x++
+            m = m or (1L shl (x + 1))
+            rem -= BIN[x][k]
+        }
+        return m
+    }
+
+    /** id ve cua ket qua that: Lotto = 5 so + so dac biet (r[5]); Mega = 6 so. */
+    fun actualId(g: Game, r: IntArray): Long {
+        val k = if (g.isLotto) 5 else 6
+        val s = r.copyOf(k); s.sort()
+        var rank = 0L
+        for (i in 0 until k) rank += BIN[s[i] - 1][i + 1]
+        return if (g.isLotto) rank * 12 + (r[5] - 1) else rank
+    }
+
+    fun validateResult(g: Game, r: List<Int>): String? {
+        val k = if (g.isLotto) 5 else 6
+        val mx = if (g.isLotto) 35 else 45
+        if (r.size != 6) return if (g.isLotto) "Cần 5 số chính + 1 số đặc biệt" else "Cần đúng 6 số"
+        val main = r.take(k)
+        if (main.any { it < 1 || it > mx } || main.toSet().size != k) return "Số chính phải khác nhau, trong 1..$mx"
+        if (g.isLotto && (r[5] < 1 || r[5] > 12)) return "Số đặc biệt phải trong 1..12"
+        return null
+    }
+
+    /** Tim ket qua ky `draw` trong data/all.csv (Lotto) hoac data/mega_all.csv (Mega). Tra ve 6 so (Lotto: 5 so + DB). */
+    fun findResult(csv: String, g: Game, draw: Int): IntArray? {
+        val want = if (g.isLotto) "lotto535" else "mega645"
+        val n = csv.length
+        var i = 0
+        val f = ArrayList<String>(6)
+        while (i < n) {
+            f.clear()
+            var idx = 0
+            while (i < n) {
+                val sb = StringBuilder()
+                if (csv[i] == '"') {
+                    i++
+                    while (i < n) {
+                        val c = csv[i]
+                        if (c == '"') {
+                            if (i + 1 < n && csv[i + 1] == '"') { sb.append('"'); i += 2 } else { i++; break }
+                        } else { sb.append(c); i++ }
+                    }
+                } else {
+                    while (i < n && csv[i] != ',' && csv[i] != '\n' && csv[i] != '\r') { sb.append(csv[i]); i++ }
+                }
+                if (idx < 5) f.add(sb.toString())
+                idx++
+                if (i < n && csv[i] == ',') { i++; continue }
+                while (i < n && (csv[i] == '\r' || csv[i] == '\n')) i++
+                break
+            }
+            if (f.size >= 5 && f[0] == want && f[1].trim().toIntOrNull() == draw) {
+                try {
+                    val j = JSONObject(f[4])
+                    val a = j.getJSONArray("numbers")
+                    val out = ArrayList<Int>()
+                    for (x in 0 until a.length()) out.add(a.getInt(x))
+                    if (g.isLotto) {
+                        val sp = j.optJSONArray("special_numbers")
+                        if (sp == null || sp.length() < 1) return null
+                        out.add(sp.getInt(0))
+                    }
+                    if (validateResult(g, out) == null) return out.toIntArray()
+                } catch (e: Exception) { }
+            }
+        }
+        return null
+    }
+
+    /** Cap co seed nao (trong file cache) sinh ra dung id `target` o ky `draw` khong. */
+    fun pairHit(g: Game, f: File, draw: Int, target: Long): Boolean {
+        val buf = ByteArray(8 * 8192)
+        val bb = ByteBuffer.wrap(buf).order(ByteOrder.LITTLE_ENDIAN)
+        FileInputStream(f).use { ins ->
+            while (true) {
+                var got = 0
+                while (got < buf.size) {
+                    val r = ins.read(buf, got, buf.size - got)
+                    if (r < 0) break
+                    got += r
+                }
+                if (got == 0) break
+                for (j in 0 until got / 8) if (ticketId(g, bb.getLong(j * 8), draw) == target) return true
+                if (got < buf.size) break
+            }
+        }
+        return false
+    }
+
     // ---------- doc file lich su cap / goi y ----------
     /** Dong: "d1_d2 | so seed | ky_trung,ky_trung | den ky | tu ky" */
     fun parseHistory(txt: String): List<PairInfo> {
