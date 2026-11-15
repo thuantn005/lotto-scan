@@ -9,4 +9,4 @@ ky | ngay | ve con lai (% to hop) | cap | ve THAT: con lai hay bi loai | 100 ve 
 
 Ve du doan: 3 ky, tong ve trung>=3 so = 0 (ky vong ngau nhien ~0.7).
 Chon cap LOTTO (ket qua THAT): TONG: 3 ky da quay | thanh cong 0 (ky vong ngau nhien 0.00) | tong cap trung 38 (ky vong 32.1)
-Chon cap MEGA (ket qua THAT): TONG: 0 ky da quay | thanh cong 0 (ky vong ngau nhien 0.00) | tong cap trung 0 (ky vong 0.0)
+Chon cap MEGA (ket qua THAT): TONG: 1 ky da quay | thanh cong 0 (ky vong ngau nhien 0.00) | tong cap trung 12 (ky vong 13.4)
