@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
@@ -60,6 +61,7 @@ class MainActivity : Activity() {
         root.addView(label("Số vé muốn dự đoán")); etCount = edit("100", prefs.getString("count", "100") ?: "100")
         etCount.inputType = InputType.TYPE_CLASS_NUMBER; root.addView(etCount)
 
+        root.addView(btn("★ Chọn cặp thủ công (Lotto 40 / Mega 400)") { startActivity(Intent(this@MainActivity, PairActivity::class.java)) })
         root.addView(btn("1. Tải vé còn lại mới nhất từ GitHub") { saveCfg(); downloadPool() })
         root.addView(btn("2. Dự đoán từ vé còn lại") { saveCfg(); predict() })
         root.addView(btn("Xem 100 vé hệ thống đã chọn") { saveCfg(); showSystemTickets() })

@@ -1,0 +1,34 @@
+APP ANDROID - CHON CAP THU CONG -> VE CON LAI  (Lotto toi da 40 cap, Mega toi da 400 cap)
+=====================================================================================
+Man hinh moi nam trong app "Lotto Con Lai" (nut dau tien: "Chon cap thu cong").
+
+CACH DUNG
+1. Build/cai APK nhu cu (.github/workflows/build_apk.yml). Mo app > "Chon cap thu cong" > "Cai dat":
+   nhap owner, ten repo, nhanh (+ token neu repo private). Tag Release mac dinh:
+   Lotto = lotto535-inverse-archive, Mega = mega-inverse-archive (sua duoc).
+2. Chon Lotto hoac Mega, bam "Tai DS cap": doc chon_cap/cap_lich_su_<game>.txt (danh sach moi cap, so seed,
+   so ky cap da trung) va tu dien "Ky dich" = ky tiep theo (sua duoc).
+3. TICK TUNG CAP trong danh sach (Lotto <= 40, Mega <= 400; vuot gioi han app bao). Co loc theo so, sap xep,
+   va cac nut chon nhanh: "Goi y" (theo file chon_cap moi nhat), "Moi nhat", "Ngau nhien", "Bo chon het".
+   Dong thong tin phia tren hien: xac suat KHONG cap nao trung ket qua that va so ve con lai uoc tinh.
+4. Bam "TINH VE CON LAI":
+   - tai file seed first2_*.txt.gz cua cac cap da chon (4 luong, tu thu lai 3 lan; cap nao tai roi thi nho trong cache,
+     lan sau/ky sau khong tai lai);
+   - voi moi seed sinh ve cua ky dich bang dung ham cua du an (mix64(seed*M1 + ky*M2) -> rank; Lotto them so dac biet), danh dau LOAI;
+   - VE CON LAI = ve khong seed nao cua cac cap da chon sinh ra.
+   Man ket qua hien toi da 300 ve (cach deu neu nhieu hon); "Luu .txt" ghi DU tat ca ve con lai (file .txt), "Sao chep" chep phan dang hien.
+5. "Xoa cache" xoa seed da tai (Mega 400 cap ~ vai tram MB den ~1 GB tren may; Lotto 40 cap tuong tu).
+
+LUU Y DUNG LUONG / MANG
+- Mega 400 cap: ~400 file .gz (~4-5 MB/file) => nen dung Wi-Fi, lan dau mat vai phut. Mat mang giua chung: bam tinh lai, chi tai phan con thieu.
+- Repo public: tai thang tu github.com/.../releases/download (khong ton quota API). Repo private: can token co quyen doc repo.
+
+TU KIEM TRA
+- Truoc moi lan tinh, app tu kiem tra thuat toan sinh ve bang 8 vector tinh san tu code Python goc (lotto_common.py / mega_lib.py)
+  va bo doc file seed; sai thi bao loi chu khong tinh bua.
+- So seed doc duoc cua moi cap duoc doi chieu voi cot "so seed" trong cap_lich_su; lech thi in CANH BAO.
+
+GIOI HAN TRUNG THUC (giong cac HUONG_DAN khac cua du an)
+- Ve con lai chi co nghia khi KHONG cap nao trong cac cap da chon sinh trung ve that cua ky do (neu co, ve that bi loai oan).
+  Chon K cap: xac suat khong cap nao trung ~ (so ve con lai)/(to hop). Lotto 40 cap ~ 4e-6 (con ~15 ve); Mega 400 cap ~ 1e-6 (con ~10 ve).
+- Day la bo loc, khong tang xac suat trung cua tung ve (Lotto 1/3.895.584, Mega 1/8.145.060).
