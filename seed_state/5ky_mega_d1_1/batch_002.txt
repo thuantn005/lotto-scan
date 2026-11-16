@@ -1,0 +1,61 @@
+# dot 2 (tong 248 phan, 20 phan/dot) | mega d1=1 min_hits=5+ | seed ghi: 0
+# d1=1 | K_total=2264776941325 | chay k=[365286603439,374418768525) | 1588 ky sau d1, can >= 5 hit
+# k=[365286603439,372851030703) | seed trung d1: 7564427264 | loai (co hit truoc d1): 0 | 19204.0s (0.394 trieu k/s)
+# NEXT_K=372851030703 (hoan tat mot phan - het gio)
+# d1=1 | K_total=2264776941325 | chay k=[374418768525,383550933611) | 1588 ky sau d1, can >= 5 hit
+# k=[374418768525,383550933611) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 14108.3s (0.647 trieu k/s)
+# NEXT_K=383550933611 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[383550933611,392683098697) | 1588 ky sau d1, can >= 5 hit
+# k=[383550933611,391121652331) | seed trung d1: 7570718720 | loai (co hit truoc d1): 0 | 19205.8s (0.394 trieu k/s)
+# NEXT_K=391121652331 (hoan tat mot phan - het gio)
+# d1=1 | K_total=2264776941325 | chay k=[392683098697,401815263783) | 1588 ky sau d1, can >= 5 hit
+# k=[392683098697,401815263783) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 14159.0s (0.645 trieu k/s)
+# NEXT_K=401815263783 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[401815263783,410947428869) | 1588 ky sau d1, can >= 5 hit
+# k=[401815263783,410947428869) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 14013.5s (0.652 trieu k/s)
+# NEXT_K=410947428869 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[410947428869,420079593955) | 1588 ky sau d1, can >= 5 hit
+# k=[410947428869,418502418949) | seed trung d1: 7554990080 | loai (co hit truoc d1): 0 | 19207.2s (0.393 trieu k/s)
+# NEXT_K=418502418949 (hoan tat mot phan - het gio)
+# d1=1 | K_total=2264776941325 | chay k=[420079593955,429211759041) | 1588 ky sau d1, can >= 5 hit
+# k=[420079593955,429211759041) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 14137.8s (0.646 trieu k/s)
+# NEXT_K=429211759041 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[429211759041,438343924127) | 1588 ky sau d1, can >= 5 hit
+# k=[429211759041,437277405633) | seed trung d1: 8065646592 | loai (co hit truoc d1): 0 | 19202.1s (0.420 trieu k/s)
+# NEXT_K=437277405633 (hoan tat mot phan - het gio)
+# d1=1 | K_total=2264776941325 | chay k=[438343924127,447476089213) | 1588 ky sau d1, can >= 5 hit
+# k=[438343924127,447476089213) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 14031.9s (0.651 trieu k/s)
+# NEXT_K=447476089213 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[447476089213,456608254299) | 1588 ky sau d1, can >= 5 hit
+# k=[447476089213,456103772541) | seed trung d1: 8627683328 | loai (co hit truoc d1): 0 | 19204.9s (0.449 trieu k/s)
+# NEXT_K=456103772541 (hoan tat mot phan - het gio)
+# d1=1 | K_total=2264776941325 | chay k=[456608254299,465740419385) | 1588 ky sau d1, can >= 5 hit
+# k=[456608254299,465740419385) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 14150.1s (0.645 trieu k/s)
+# NEXT_K=465740419385 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[465740419385,474872584471) | 1588 ky sau d1, can >= 5 hit
+# k=[465740419385,474872584471) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 14135.4s (0.646 trieu k/s)
+# NEXT_K=474872584471 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[474872584471,484004749557) | 1588 ky sau d1, can >= 5 hit
+# k=[474872584471,484004749557) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 18594.6s (0.491 trieu k/s)
+# NEXT_K=484004749557 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[484004749557,493136914643) | 1588 ky sau d1, can >= 5 hit
+# k=[484004749557,493136914643) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 18580.6s (0.491 trieu k/s)
+# NEXT_K=493136914643 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[493136914643,502269079729) | 1588 ky sau d1, can >= 5 hit
+# k=[493136914643,502269079729) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 18586.2s (0.491 trieu k/s)
+# NEXT_K=502269079729 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[502269079729,511401244815) | 1588 ky sau d1, can >= 5 hit
+# k=[502269079729,511401244815) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 18590.1s (0.491 trieu k/s)
+# NEXT_K=511401244815 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[511401244815,520533409901) | 1588 ky sau d1, can >= 5 hit
+# k=[511401244815,520533409901) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 14074.1s (0.649 trieu k/s)
+# NEXT_K=520533409901 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[520533409901,529665574987) | 1588 ky sau d1, can >= 5 hit
+# k=[520533409901,529665574987) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 14092.3s (0.648 trieu k/s)
+# NEXT_K=529665574987 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[529665574987,538797740073) | 1588 ky sau d1, can >= 5 hit
+# k=[529665574987,538797740073) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 14124.0s (0.647 trieu k/s)
+# NEXT_K=538797740073 (hoan tat toan bo phan)
+# d1=1 | K_total=2264776941325 | chay k=[538797740073,547929905159) | 1588 ky sau d1, can >= 5 hit
+# k=[538797740073,547929905159) | seed trung d1: 9132165086 | loai (co hit truoc d1): 0 | 18583.6s (0.491 trieu k/s)
+# NEXT_K=547929905159 (hoan tat toan bo phan)
