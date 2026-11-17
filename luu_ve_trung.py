@@ -48,3 +48,25 @@ for game in ('lotto535', 'mega'):
         for r in log: o.write(f"{r['ky']} | {r['ngay']} | {r['ket_qua']} | {r['so_ve']} | {r['trung_ge3']} ({r['ky_vong_ge3']}) | {r['trung_ge4']} | {r['trung_5_hoac_6']} | {r['J1']}\n")
     print(f'{game}: {len(log)} ky da doi chieu (moi {len(log) - len(done)})')
 # giu lai chi tiet ve trung moi ky (nho); khong gioi han
+
+# GHIM ve trung >= GHIM_MIN so chinh (mac dinh 5): gom tu cac file ve_trung/<game>_<ky>.txt thanh 1 file ghim_<game>.txt (dung lai moi lan, khong trung lap)
+GHIM = int(os.environ.get('GHIM_MIN') or 5)
+for game in ('lotto535', 'mega'):
+    rows = []
+    for f in glob.glob(f've_trung/{game}_*.txt'):
+        m = re.search(rf'{game}_(\d+)\.txt$', f)
+        if not m: continue
+        D = int(m.group(1)); lines = open(f, encoding='utf-8').read().split('\n'); date = ''
+        h = re.match(r'# Ky \d+ \(([^)]*)\)', lines[0]) if lines else None
+        if h: date = h.group(1)
+        for l in lines[1:]:
+            if not l.strip() or l.startswith('#'): continue
+            p = [x.strip() for x in l.split(' | ')]
+            try: n = int(re.match(r'\d+', p[-1]).group())
+            except Exception: continue
+            if n >= GHIM: rows.append((D, date, p[0], n, '+DB' in l))
+    rows.sort(key=lambda r: (-r[0], -r[3]))
+    with open(f've_trung/ghim_{game}.txt', 'w') as o:
+        o.write(f'# GHIM ve trung >= {GHIM} so chinh ({game}) - tu ve_trung/{game}_<ky>.txt, moi lan chay dung lai tu cac file do\n# ky | ngay | ve | so chinh trung | +DB (trung so dac biet, Lotto)\n')
+        for D, date, t, n, db in rows: o.write(f'{D} | {date} | {t} | {n} | {"+DB" if db else ""}\n')
+    print(f'ghim {game}: {len(rows)} ve trung >= {GHIM} so')

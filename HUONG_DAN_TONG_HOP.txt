@@ -1,0 +1,17 @@
+TAT CA FILE DA SUA (giai nen vao GOC repo lotto-scan, ghi de)
+=============================================================
+
+1) du_doan_k.py                      (MOI) sinh du doan K cap -> du_doan/<game>_<ky>.txt (co --skip-if-exists)
+2) .github/workflows/scan_v2_auto.yml
+     - go 2 buoc chon_cap_release.py
+     - them cache seed + chay du_doan_k.py cho Lotto va Mega (input k_lotto, fixed_lotto, k_mega, fixed_mega, rounds_du_doan)
+3) .github/workflows/scan_inverse_mega_auto.yml
+     - go buoc chon_cap_release.py va buoc commit du_doan/ + chon_cap/
+4) luu_ve_trung.py                   them GHIM ve trung >= 5 so chinh -> ve_trung/ghim_<game>.txt (GHIM_MIN doi nguong)
+5) xoa_3_script.sh                   sh xoa_3_script.sh -> git rm chon_cap_loai.py chon_cap_release.py du_doan_100.py
+
+Thu tu ap dung: giai nen (ghi de) -> sh xoa_3_script.sh -> commit/push.
+Da kiem tra: 2 workflow la YAML hop le, khong con tham chieu 3 script bi go, du_doan_k.py chay dung Lotto va Mega.
+Khong co file Python nao import 3 script bi go. Con nhac ten trong HUONG_DAN_CHON_CAP.txt va nghien_cuu_chon_cap.py (chi la chu).
+
+CANH BAO: backtest cho thay quy trinh KHONG hon ngau nhien; moi ve chi 1/3,895,584 (Lotto) hoac 1/8,145,060 (Mega).

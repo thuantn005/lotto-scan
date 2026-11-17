@@ -4,7 +4,7 @@ name: Cap nhat du lieu Lotto 5/35 (2 lan/ngay) + TU QUET seed inverse den khi co
 #   - tai data/all.csv, bo sung ky con thieu tu nguon du phong
 #   - kiem tra khong thieu ky
 #   - LUU VE TRUNG: doi chieu 100 ve du doan (du_doan/) voi ket qua that -> ve_trung/<game>_<ky>.txt + tong_ket (luu_ve_trung.py)
-#   - cap nhat muc seed (seed_levels.py) + chon DUNG 100 ve du doan ky tiep theo cho Lotto va Mega (du_doan_100.py)
+#   - cap nhat muc seed (seed_levels.py) + sinh du doan K cap cho Lotto va Mega (du_doan_k.py, thay chon_cap_release/du_doan_100)
 #   - commit data + du_doan + ve_trung + seed_state (khong con file muc/nang)
 # THEM MOI: cao ket qua Mega 6/45 (dataset NhanAZ-Data + fallback xosominhngoc) vao data/mega_all.csv, commit cung data/all.csv.
 # THEM MOI: sau moi lan cap nhat ky moi, TU QUET CAP KY MOI NHAT (ky-1, ky) neu chua quet (dau da quet: scan_state/first2_A_B.txt).
@@ -51,7 +51,7 @@ on:
         description: "0 = KHONG GIOI HAN: quet TAT CA cap lich su (mac dinh). N>0 = dung khi co du N cap gz tren Release"
         default: "60"
       chon_pairs:
-        description: "So cap duoc CHON moi ky de loai ve (chon_cap_loai.py)"
+        description: "So cap duoc CHON moi ky de loai ve (khong con dung)"
         default: "40"
       release_tag:
         description: "Tag Release chua gz Lotto (khong luu inverse/ trong repo nua)"
@@ -80,6 +80,21 @@ on:
       pairs_added:
         description: "(noi bo) so cap da quet trong chuoi nay"
         default: "0"
+      k_lotto:
+        description: "du_doan_k.py: K cap moi vong cho Lotto (de xuat 32)"
+        default: "32"
+      fixed_lotto:
+        description: "du_doan_k.py: so cap co dinh trong K (Lotto, 0 = khong)"
+        default: "0"
+      k_mega:
+        description: "du_doan_k.py: K cap moi vong cho Mega (de xuat 400)"
+        default: "400"
+      fixed_mega:
+        description: "du_doan_k.py: so cap co dinh trong K (Mega, 0 = khong)"
+        default: "0"
+      rounds_du_doan:
+        description: "du_doan_k.py: so vong (moi vong chon lai K cap ngau nhien)"
+        default: "1"
   push:
     tags:
       - 'run-*'
@@ -147,28 +162,34 @@ jobs:
       - name: LUU VE TRUNG (doi chieu ve du doan voi ket qua that - Lotto + Mega)
         run: python3 luu_ve_trung.py
 
-      # DU DOAN MOI: chon CAP khong trung truoc (chi tai cap duoc chon tu Release), VE CON LAI = du doan
-      - name: LOTTO - TAI HET cap -> nghien cuu/backtest -> moi chon cap khong trung (chon_cap/, bao_cao/nghien_cuu_*; ve con lai chi la phu)
+      # DU DOAN K CAP (du_doan_k.py): moi vong chon K cap, loai ve cua K cap do, ve con lai R = du doan (du_doan/<game>_<ky>.txt)
+      - name: Cache seed cap Lotto
+        uses: actions/cache@v4
+        with:
+          path: seeds_cache_lotto535
+          key: seeds-lotto535-${{ github.run_id }}
+          restore-keys: seeds-lotto535-
+      - name: LOTTO - du doan K cap (du_doan_k.py)
         continue-on-error: true
         env:
-          KEEP: ${{ inputs.chon_pairs || '40' }}
-          TARGET: ${{ inputs.so_ve || '0' }}
-          P_SONG: ${{ inputs.p_song || '' }}
-          HIST: "120"
-        run: python3 chon_cap_release.py lotto535 "$TAG"
+          RELEASE_REPO: ${{ github.repository }}
+        run: python3 du_doan_k.py --game lotto535 --k ${{ inputs.k_lotto || '32' }} --fixed ${{ inputs.fixed_lotto || '0' }} --rounds ${{ inputs.rounds_du_doan || '1' }} --cache seeds_cache_lotto535 --skip-if-exists
+
+      - name: Cache seed cap Mega
+        uses: actions/cache@v4
+        with:
+          path: seeds_cache_mega
+          key: seeds-mega-${{ github.run_id }}
+          restore-keys: seeds-mega-
+      - name: MEGA - du doan K cap (du_doan_k.py)
+        continue-on-error: true
+        env:
+          RELEASE_REPO: ${{ github.repository }}
+        run: python3 du_doan_k.py --game mega --k ${{ inputs.k_mega || '400' }} --fixed ${{ inputs.fixed_mega || '0' }} --rounds ${{ inputs.rounds_du_doan || '1' }} --cache seeds_cache_mega --skip-if-exists
 
       - name: LOTTO - bao cao tom tat moi ky (bao_cao/tom_tat_lotto535.txt)
         continue-on-error: true
         run: python3 bao_cao_tom_tat.py || echo "::warning::bao_cao_tom_tat loi"
-
-      - name: MEGA - TAI HET cap -> nghien cuu/backtest -> moi chon cap khong trung (chon_cap/, bao_cao/nghien_cuu_*; ve con lai chi la phu)
-        continue-on-error: true
-        env:
-          KEEP: "400"
-          TARGET: ${{ inputs.so_ve || '0' }}
-          P_SONG: ${{ inputs.p_song || '' }}
-          HIST: "120"
-        run: python3 chon_cap_release.py mega mega-inverse-archive
 
       - name: Don file nang cu (muc_trung, muc_theo_cap, ve_con_lai...) - chi giu 100 ve du doan + ve trung
         run: |

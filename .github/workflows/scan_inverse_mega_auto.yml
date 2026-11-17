@@ -7,7 +7,7 @@ name: scan_inverse_mega_auto (Mega 6/45 - tu quet TOAN BO cap + cap moi theo ky,
 # CHE DO MOI: giu DAY DU moi cap tren Release (400 cap duoc chon LAI moi ky nen khong xoa cap nao).
 #   total_pairs=0 -> quet TAT CA cap (a le, (a,a+1)) tu ky moi nhat xuong 1_2, tu noi tiep tung cap.
 #   Chay tu dong moi ngay sau khi scan_v2_auto cap nhat data/mega_all.csv: co ky Mega moi -> quet cap moi truoc.
-#   Het cap thi chon 400 cap (chon_cap_loai.py) cho ky tiep theo -> Release + chon_cap/ trong repo.
+#   Het cap thi dung (da bo buoc chon_cap_release.py / chon_cap_loai.py).
 on:
   # TAT lich tu dong: quet nang khong chay tren GitHub-hosted runner (xem quet_local.py)
   # schedule:
@@ -187,14 +187,3 @@ jobs:
           fi
           echo "n=$N" >> "$GITHUB_OUTPUT"
           if [ -f "du_doan/mega_${N}.txt" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; echo "Da co du_doan/mega_${N}.txt -> bo qua"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
-      - name: chon cap khong trung -> ve con lai = du doan (chi tai cap duoc chon tu Release)
-        if: ${{ steps.chk.outputs.skip != 'true' }}
-        run: |
-          pip install numpy pandas
-          KEEP=${{ inputs.keep_pairs || '400' }} TARGET=0 python3 chon_cap_release.py mega "$TAG" ${{ steps.chk.outputs.n }}
-      - name: commit du_doan/ + chon_cap/
-        if: ${{ steps.chk.outputs.skip != 'true' }}
-        run: |
-          git config user.name github-actions; git config user.email actions@github.com
-          git add du_doan chon_cap; git commit -m "du doan + chon cap mega ky ${{ steps.chk.outputs.n }}" || true
-          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 8; done
