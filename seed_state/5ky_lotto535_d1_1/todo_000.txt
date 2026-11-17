@@ -1,0 +1,34 @@
+# quet bu 11 doan todo | lotto535 d1=1 min_hits=4+ | seed ghi: 0
+# d1=1 | K_total=56823554282109 | chay k=[437244904594,443934017828) | 1009 ky sau d1, can >= 4 hit
+# k=[437244904594,443934017828) | seed trung d1: 557418838 | loai (co hit truoc d1): 0 | 735.1s (9.100 trieu k/s)
+# NEXT_K=443934017828 (hoan tat toan bo phan)
+# d1=1 | K_total=56823554282109 | chay k=[2395111534008,2441637098059) | 1009 ky sau d1, can >= 4 hit
+# k=[2395111534008,2441637098059) | seed trung d1: 3877176312 | loai (co hit truoc d1): 0 | 5098.4s (9.125 trieu k/s)
+# NEXT_K=2441637098059 (hoan tat toan bo phan)
+# d1=1 | K_total=56823554282109 | chay k=[1769478971393,1775736071315) | 1009 ky sau d1, can >= 4 hit
+# k=[1769478971393,1775736071315) | seed trung d1: 521407590 | loai (co hit truoc d1): 0 | 389.0s (16.084 trieu k/s)
+# NEXT_K=1775736071315 (hoan tat toan bo phan)
+# d1=1 | K_total=56823554282109 | chay k=[2616975782475,2663604106973) | 1009 ky sau d1, can >= 4 hit
+# k=[2616975782475,2663604106973) | seed trung d1: 3885756438 | loai (co hit truoc d1): 0 | 5110.4s (9.124 trieu k/s)
+# NEXT_K=2663604106973 (hoan tat toan bo phan)
+# d1=1 | K_total=56823554282109 | chay k=[3766757378343,3773439151546) | 1009 ky sau d1, can >= 4 hit
+# k=[3766757378343,3773439151546) | seed trung d1: 556812464 | loai (co hit truoc d1): 0 | 733.1s (9.115 trieu k/s)
+# NEXT_K=3773439151546 (hoan tat toan bo phan)
+# d1=1 | K_total=56823554282109 | chay k=[3940151201210,3995406160460) | 1009 ky sau d1, can >= 4 hit
+# k=[3940151201210,3995406160460) | seed trung d1: 4604506777 | loai (co hit truoc d1): 0 | 6061.6s (9.116 trieu k/s)
+# NEXT_K=3995406160460 (hoan tat toan bo phan)
+# d1=1 | K_total=56823554282109 | chay k=[4210422960716,4217373169375) | 1009 ky sau d1, can >= 4 hit
+# k=[4210422960716,4217373169375) | seed trung d1: 579201598 | loai (co hit truoc d1): 0 | 763.1s (9.108 trieu k/s)
+# NEXT_K=4217373169375 (hoan tat toan bo phan)
+# d1=1 | K_total=56823554282109 | chay k=[4392827197151,4439340178289) | 1009 ky sau d1, can >= 4 hit
+# k=[4392827197151,4439340178289) | seed trung d1: 3875999351 | loai (co hit truoc d1): 0 | 5094.4s (9.130 trieu k/s)
+# NEXT_K=4439340178289 (hoan tat toan bo phan)
+# d1=1 | K_total=56823554282109 | chay k=[618816571684,665901026743) | 1009 ky sau d1, can >= 4 hit
+# k=[618816571684,665901026743) | seed trung d1: 3923626560 | loai (co hit truoc d1): 0 | 2956.2s (15.927 trieu k/s)
+# NEXT_K=665901026743 (hoan tat toan bo phan)
+# d1=1 | K_total=56823554282109 | chay k=[1054210986569,1109835044572) | 1009 ky sau d1, can >= 4 hit
+# k=[1054210986569,1109835044572) | seed trung d1: 4635287254 | loai (co hit truoc d1): 0 | 4962.4s (11.209 trieu k/s)
+# NEXT_K=1109835044572 (hoan tat toan bo phan)
+# d1=1 | K_total=56823554282109 | chay k=[1325086725852,1331802053486) | 1009 ky sau d1, can >= 4 hit
+# k=[1325086725852,1331802053486) | seed trung d1: 559585478 | loai (co hit truoc d1): 0 | 737.1s (9.111 trieu k/s)
+# NEXT_K=1331802053486 (hoan tat toan bo phan)
