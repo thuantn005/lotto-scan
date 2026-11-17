@@ -3,10 +3,11 @@ to hop 3,895,584 ve | kho seed hit>=3 ky giu vinh vien: 3 seed | cap gz dang giu
 
 == TUNG KY (moi nhat truoc) ==
 ky | ngay | ve con lai (% to hop) | cap | ve THAT: con lai hay bi loai | 100 ve trung>=3 so
+1011 | 2026-11-16 | - | - | (chua quay/chua doi chieu) | 0
 1010 | 2026-11-15 | - | - | (chua quay/chua doi chieu) | 0
 1009 | 2026-11-15 | - | - | (chua quay/chua doi chieu) | 0
 1008 | 2026-11-14 | - | - | (chua quay/chua doi chieu) | 0
 
-Ve du doan: 3 ky, tong ve trung>=3 so = 0 (ky vong ngau nhien ~0.7).
+Ve du doan: 4 ky, tong ve trung>=3 so = 0 (ky vong ngau nhien ~0.9).
 Chon cap LOTTO (ket qua THAT): TONG: 3 ky da quay | thanh cong 0 (ky vong ngau nhien 0.00) | tong cap trung 38 (ky vong 32.1)
 Chon cap MEGA (ket qua THAT): TONG: 1 ky da quay | thanh cong 0 (ky vong ngau nhien 0.00) | tong cap trung 12 (ky vong 13.4)

@@ -1,0 +1,2 @@
+# GHIM ve trung >= 5 so chinh (lotto535) - tu ve_trung/lotto535_<ky>.txt, moi lan chay dung lai tu cac file do
+# ky | ngay | ve | so chinh trung | +DB (trung so dac biet, Lotto)
